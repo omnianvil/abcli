@@ -187,7 +187,8 @@ an app's CI runs it without OmniCast. Its lines and exits are the module's, **no
 
 Every run ends with `read N pages`, so a clean page leaves a trace too. `--list-pages` names each page read before
 the warnings (platform #2984). G3 also refuses a copy a page makes by hand, `new OmniWorkingCopy(` or an object shaped
-like one, since only `@omnianvil/working-copy` makes a copy (platform #2988). The copy carried is platform c2188a4ff's.
+like one, since only `@omnianvil/working-copy` makes a copy (platform #2988). The copy carried is platform 35f0f4ce9's (#3454): its advice names what is poured today, a dashboard's or list's poured copy
+module when it exists, and for an override, that it draws the answer it is handed.
 
 There is no `--format json` with `--app-pages`: the module's verdict is text (its one JSON output, the `--census` inventory, is not an abcli flag), and abcli does not invent one. Read the exit
 code and the lines. Asking for it is a usage error that says so (exit `2`).
@@ -197,7 +198,7 @@ platform's module, and it reaches your CI with the abcli cut that carries it. Un
 warnings. **`--cutoffs` is for a test or a rehearsal, never for an app's CI**, since an app that passed its own days
 would be setting its own deadline. Whenever it is given, abcli says so on stderr.
 
-The days this abcli carries (platform c2188a4ff, unchanged since #2970; the Principal's date on cerebelo-R38): **record pages from
+The days this abcli carries (platform 35f0f4ce9, unchanged since #2970; the Principal's date on cerebelo-R38): **record pages from
 2026-12-15**. Dashboards and lists have no day yet. Before its day, a door's warning already names it (`WARNING [record,
 refused from 2026-12-15]`).
 
