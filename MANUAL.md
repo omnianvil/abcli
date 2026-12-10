@@ -1912,7 +1912,7 @@ abcli pending done O21                    # or `drop`
 abcli pending stale                       # the dispatcher's notes on your items, one CODE=?@FACT line each
 abcli pending settle O84=done@<FACT> 'O79=keep:waits on the cut@<FACT>'   # all of them in one call, all or none
 abcli report floor --kind R --floor 37    # once, from your notes, before you file: where your numbering continues
-abcli report                              # your report as the store composes it now: R, O, T, A, each since and aged
+abcli report                              # your report as the store composes it now: its four sections (who owes what), then O and T
 abcli report publish --summary-file r.md  # your Resumo, and the lists from the store as of now — stored, never edited
 ```
 
@@ -1934,6 +1934,9 @@ abcli report publish --summary-file r.md  # your Resumo, and the lists from the 
 - **A seat writes only its Resumo.** `abcli report publish` sends the file and nothing else; the store fills R, O, T
   and A. The engine's reader is the one enforcer: a refusal prints its rule, where, reason and the reader's
   revision, and exits 1. A seat with no live station is refused: a report is drawn in the conversation it closes.
+- **The store decides who owes what.** A report the store composes as v2 comes with four sections, printed in its order:
+  *O Principal deve*, *Outros agentes devem*, *Eu devo* and *Retidas, sem dívida*. Each entry is printed as its own list
+  draws it, O and T follow, and abcli moves nothing between sections. A v1 report prints its lists apart, as before.
 - The credential, the base and the exit codes are those of `abcli work`: 0 done, 1 refused (the store's code and
   sentence), 2 usage, 3 not configured, 4 unreadable. `--json` prints the store's whole answer.
 - **A frozen square files no new R, A or O** (plan #519; DESIGN-work-model §11): its open rows became issues. There,
