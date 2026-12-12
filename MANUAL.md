@@ -1780,6 +1780,15 @@ id answers the server's own refusal.
 Only the owner of the subject's plan, the owner of a plan above it, or the Principal may suspend or resume. Anyone else
 is refused in the store's words. A second suspension of a subject already held is refused with the open one's code.
 
+**Waits** (plan #1153; committee-work 0.2.48):
+- `abcli work task wait <id> --on <ref>` records what a task waits on: a task (`#<n>`), a plan (`plan:<n>`), an issue
+  (`<seat>-I<n>`) or a PR (`<repo>#<n>`). A task, a plan or an issue is a link: it holds the task's own PR at the gate
+  until the blocker delivers. A PR is a declared wait, which ends at the seat's next act on the task.
+- `abcli work task unwait <id> --on <ref>` removes it, by the reference the wait names. A link ends as unwaited and is
+  kept in its history; a declared wait ends.
+- Its assignee or claimant, its plan's owner or an owner above, the square's OMEGA and the Principal may write or remove
+  a wait. Anyone else is refused in the store's words.
+
 **Your focus, and an OMEGA's coordination** (DESIGN-usage-meter §5.1 and §5.6; @brontes's plan #461; committee-work
 0.2.29):
 - `abcli work focus [TASK | --back | --none]` says which task your calls are charged to. `TASK` pushes help on it (three
