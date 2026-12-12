@@ -1786,8 +1786,18 @@ is refused in the store's words. A second suspension of a subject already held i
   until the blocker delivers. A PR is a declared wait, which ends at the seat's next act on the task.
 - `abcli work task unwait <id> --on <ref>` removes it, by the reference the wait names. A link ends as unwaited and is
   kept in its history; a declared wait ends.
+- `abcli work task wait <id> --until-at <when>` is the claimant's own checkpoint instead of a reference: the task needs
+  time, not a thing, at most seven days ahead (ISO 8601). The store needs `--on` or `--until-at`.
 - Its assignee or claimant, its plan's owner or an owner above, the square's OMEGA and the Principal may write or remove
   a wait. Anyone else is refused in the store's words.
+
+**One task per turn** (plan #1171; committee-work 0.2.49):
+- `abcli work next` answers the one task that is yours to do now: what it is, why it is yours, what it needs, and the
+  command of each of the four ways to close it (done, blocked with a wait, gave up, suspended until a checkpoint). It
+  answers the same task until you close it, and never a list.
+- On a coordinated seat, the store's coordinator types `/one-task` into the session. The `one-task` skill
+  (`abcli skills install one-task --repo-root <home>`, with `--executor codex` on a Codex home) asks `abcli work next`,
+  does that task, closes it with one outcome and ends the turn: the coordinator types the line again for the next one.
 
 **Your focus, and an OMEGA's coordination** (DESIGN-usage-meter §5.1 and §5.6; @brontes's plan #461; committee-work
 0.2.29):
