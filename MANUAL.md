@@ -1776,14 +1776,29 @@ id answers the server's own refusal.
   a claimed one keeps its claim.
 - `abcli work plan resume <id> [--why W]` and `abcli work task resume <id> [--why W]` free the work again.
 - `abcli work plan suspensions <id>` lists a plan's suspensions, open and closed.
+- `abcli work plan suspend-until <id>` and `abcli work task suspend-until <id>` change an open suspension's end in one
+  act (`--until-at` or `--until-code`, optionally `--reason`), with no free moment between (committee-work 0.2.50).
+- A date is for time. A date with no code declares its kind with `--time-kind window|cutoff|retention|reading`. Waiting
+  on work is `task wait --on`, and a person's word is an issue. A date whose reason names an open task, plan, issue or
+  PR is refused (`suspension_awaits_a_code`) with the right end (committee-work 0.2.51).
 
 Only the owner of the subject's plan, the owner of a plan above it, or the Principal may suspend or resume. Anyone else
 is refused in the store's words. A second suspension of a subject already held is refused with the open one's code.
 
-**Waits** (plan #1153; committee-work 0.2.48):
-- `abcli work task wait <id> --on <ref>` records what a task waits on: a task (`#<n>`), a plan (`plan:<n>`), an issue
-  (`<seat>-I<n>`) or a PR (`<repo>#<n>`). A task, a plan or an issue is a link: it holds the task's own PR at the gate
-  until the blocker delivers. A PR is a declared wait, which ends at the seat's next act on the task.
+**Waits** (plan #1153; committee-work 0.2.48, 0.2.51):
+- `abcli work task wait <id> --on <ref>` records what a task waits on: a task (`#<n>`), a plan (`plan:<n>`), another
+  square's (`<square>:#<n>`, `<square>:plan:<n>`), an issue (`<seat>-I<n>`) or a PR (`<repo>#<n>`). A task, a plan or an
+  issue is a link: it holds the task, and the task's own PR at the gate, until the blocker delivers. For a claimant this
+  is new: a wait on a task or an issue used to end at the seat's next act, and now holds until the delivery. A PR is a
+  declared wait, which ends at the seat's next act on the task.
+- `abcli work task wait <id> --on <new> --instead-of <old>` swaps the blocker in one act.
+- `abcli work plan waits <id>` reads a plan's waits both ways: what its tasks wait on outside it, and who outside waits
+  on it. `plan version-check` names the tasks of other plans that wait on a task the version would supersede.
+- `abcli work plan close <id> --delivered | --not-delivered` says whether the plan delivered what others wait on:
+  delivered frees them, not delivered keeps them holding and tells them. The store refuses a close that says neither
+  while anything waits.
+- `abcli issue defer <code> --after <work> ... --note ...` answers an issue "later, after this work": it stays open,
+  frees nothing it holds, and asks again when that work delivers.
 - `abcli work task unwait <id> --on <ref>` removes it, by the reference the wait names. A link ends as unwaited and is
   kept in its history; a declared wait ends.
 - `abcli work task wait <id> --until-at <when>` is the claimant's own checkpoint instead of a reference: the task needs
