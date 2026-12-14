@@ -1849,8 +1849,19 @@ is refused in the store's words. A second suspension of a subject already held i
   and the gate's `asks_task`, `asks_size` and `publishes_gate`, each true when left out. Only the square's OMEGA or the
   Principal may declare. A repository another square's target already holds, an unknown party, or no required verdict
   is refused in the store's words. Replacing a target stays the Principal's.
-- The MCP toolset (`abcli serve --toolset work`) offers the same acts as `target_list`, `target_show` and
-  `target_declare`.
+- `abcli work target reds TARGET_ID [--all] [--limit N]` (committee-work 0.2.56) reads the reds seen on a target, one
+  line per signature, the most recently seen first. Each line says whether the signature is open or settled, its class,
+  how many times it was seen between first and last seen, the run it was last seen in, whether that rerun went green, the
+  issue it joined, and the signature. A signature is settled when its last occurrence went green on a rerun, or when the
+  issue it joined is no longer open. Open ones only, unless `--all`; 50 by default, 200 at most. Any member of the
+  target's square reads it; nobody of another square does. Nothing of a run's log travels beyond the signature.
+- The MCP toolset (`abcli serve --toolset work`) offers the same acts as `target_list`, `target_show`,
+  `target_declare` and `target_reds`.
+
+**Rule versions** (committee-work 0.2.55): `abcli work rule versions [--name NAME]` lists the registered versions of
+each rule text, by name then version, each with its hash's head, its source, who registered it and when.
+`abcli work rule show NAME VERSION` shows one whole; an unknown version prints the store's refusal. Any caller reads them, so a seat
+attesting a plan that registers a rule version reads it itself. The MCP acts are `rule_versions` and `rule_show`.
 
 ## `abcli issue` — one thing filed at one party, with its premise
 
