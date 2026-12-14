@@ -1790,7 +1790,9 @@ is refused in the store's words. A second suspension of a subject already held i
   square's (`<square>:#<n>`, `<square>:plan:<n>`), an issue (`<seat>-I<n>`) or a PR (`<repo>#<n>`). A task, a plan or an
   issue is a link: it holds the task, and the task's own PR at the gate, until the blocker delivers. For a claimant this
   is new: a wait on a task or an issue used to end at the seat's next act, and now holds until the delivery. A PR is a
-  declared wait, which ends at the seat's next act on the task.
+  declared wait, always written and judged each time it is read (committee-work 0.2.54): it holds while the PR waits on
+  another party, and not while it is the author's (a draft, red at its head, a change asked). The verb's first line
+  says whether it holds now and why, with the head and the hour the store read.
 - `abcli work task wait <id> --on <new> --instead-of <old>` swaps the blocker in one act.
 - `abcli work plan waits <id>` reads a plan's waits both ways: what its tasks wait on outside it, and who outside waits
   on it. `plan version-check` names the tasks of other plans that wait on a task the version would supersede.
@@ -1798,7 +1800,19 @@ is refused in the store's words. A second suspension of a subject already held i
   delivered frees them, not delivered keeps them holding and tells them. The store refuses a close that says neither
   while anything waits.
 - `abcli issue defer <code> --after <work> ... --note ...` answers an issue "later, after this work": it stays open,
-  frees nothing it holds, and asks again when that work delivers.
+  frees nothing it holds, and asks again when that work delivers. A withdrawn issue frees what it held, and tells each
+  holder why.
+
+**Owed work in the queue** (plan #1200; committee-work 0.2.54):
+- An issue filed at another seat writes its answer task in that seat's queue. `abcli issue resolve` answers it,
+  `abcli issue defer` parks it, and the filer's `abcli issue withdraw` ends it. `abcli work task done` on it is refused
+  (`answer_task_paid_by_issue`).
+- An issue filed at your own seat is refused (`issue_to_own_seat`). What you owe yourself is a task: of the plan the
+  work belongs to, or of your coordination plan (`abcli work coordination add`).
+- The tasks the store writes for what a seat owes are finished by their act, never by `task done`
+  (`owed_task_paid_by_its_act`): an owner-ack by your verdict at the head it names, a review answer by a new head or
+  the review asked again, a plan's conclude by its look or `plan close`. `abcli work next` hands each the command that
+  settles it.
 - `abcli work task unwait <id> --on <ref>` removes it, by the reference the wait names. A link ends as unwaited and is
   kept in its history; a declared wait ends.
 - `abcli work task wait <id> --until-at <when>` is the claimant's own checkpoint instead of a reference: the task needs
@@ -1820,10 +1834,10 @@ is refused in the store's words. A second suspension of a subject already held i
   levels at most), `--back` pops, `--none` clears the stack, and with nothing given it prints the stack. Every switch
   carries this host's own time. Claiming a task makes it your only focus (the stack it replaces closes); finishing it,
   done or failed, ends it and clears the rest of the stack.
-- `abcli work coordination add TITLE` and `abcli work coordination close TASK` are an OMEGA's own cost center. `add`
-  creates a coordination task (`train 38`) that has no version and no review; `close` ends one of your own. Only an
-  OMEGA may use them, and only with the credential of the square its coordination plan lives in. The rubric
-  `coordination · <you>` is never closed.
+- `abcli work coordination add TITLE` and `abcli work coordination close TASK` are a seat's own cost center, every
+  seat's since plan #1200. `add` creates a coordination task (`train 38`) that has no version and no review; `close`
+  ends one of your own. Use the credential of the square your coordination plan lives in. What you owe yourself and
+  belongs to no plan goes there, never in an issue at your own seat. The rubric `coordination · <you>` is never closed.
 
 **A square's targets** (committee-work 0.2.32, abconvoy#1177; @efesto, for the square's OMEGA):
 - `abcli work target list` lists the square's targets by key, with the repository and branch each runner judges, the
@@ -1977,9 +1991,10 @@ abcli report publish --summary-file r.md  # your Resumo, and the lists from the 
   `request file`, `action file` and `pending add` are refused with the store's `legacy_items_frozen` (exit 1), and the
   verb prints the `abcli issue` to type instead, its known values filled in. A decision or version request becomes a
   decision issue to `person:jeff`, and its `--task` becomes `--blocks`. A deploy that names a PR files nothing, because
-  the gate replaces it. An action becomes an action issue to `person:jeff`. An own item becomes an action issue to your
-  own seat. With `--blocked-by Y`, the item is the blocked one: `abcli issue link <Y's issue> <the new issue>`. With
-  `--task T` as well, nothing is filed: link Y's issue to `#T`. Every other verb of the three groups goes on, so the
+  the gate replaces it. An action becomes an action issue to `person:jeff`. An own item becomes a task of your
+  coordination plan, `abcli work coordination add`: the store refuses an issue at your own seat. With `--blocked-by Y`,
+  the new task waits on Y's issue: `abcli work task wait <new task> --on <Y's issue>`. With `--task T` as well, nothing
+  is filed: link Y's issue to `#T`. Every other verb of the three groups goes on, so the
   rows are read as their history and an open one can still be closed.
 
 ## Your 1x1 with the principal — and why it is NOT an abcli verb
