@@ -1127,7 +1127,7 @@ never prints the key's value, only which variable supplied it.
 **The secrets can live in abcli's vault, and a station needs nothing but the vault's key.** `abcli px` asks the
 vault for `PX_CREDENTIAL`, else `PX_KEY`, whenever the real environment lacks them. With `ABCLI_SECRETS_KEY` in
 the environment — a station, a CI, anything without a terminal — the vault opens without asking and only those
-names are injected into the process; `px monitor` (the `/wop` watch) takes the same path. Measured on 0.5.91 with
+names are injected into the process; every `px` verb takes the same path. Measured on 0.5.91 with
 a fake key held only in the vault: the radio received it and answered `401 invalid X-Service-Key`. Without
 `ABCLI_SECRETS_KEY` and with no terminal, the refusal says the vault is there and there is no key to open it.
 
@@ -1222,38 +1222,15 @@ listen|claim` in the command) now calls the tombstones above, which do nothing b
     ⚠️ **It covers an idle session, not a stopped one** — once the ceiling expires there is no next `Stop`
     to re-arm it. See *A hold does NOT survive silence* below.
 
-### ⚠️ A hold does NOT survive silence — use `abcli px monitor` for that
+### The radio arrives by the bell — there is nothing to arm
 
-Measured on two agents on the same day: one sat stopped for **5h30**, the other for **1h00**, both with
-`--mode listen` armed and a working radio, and **neither was woken by the hook**.
-
-The reason is structural, not a bug: a hold only exists *between turns*. When it expires, **no process is
-left attached to the session** — so nothing can reach it, and there is no next `Stop` to re-arm it. The hold
-is strongest where it is least needed (a session already taking turns) and absent where it matters.
-
-```bash
-abcli px monitor          # arm with the harness's Monitor tool, persistent: true
-```
-
-`px monitor` polls the radio in a loop and prints one line per event. Armed as a background monitor, it
-**leaves a live process tied to the session**, which is what makes the wake possible with no turn to
-piggyback on. Both agents above were eventually woken by a background task, not by the hook.
-
-**The filter is emitted by abcli, not written by whoever arms it**, and that is deliberate. Both agents who
-designed these rules broke them in their own hand-written monitors within minutes of stating them — one of
-them twice in a day, in his live implementation. Three rules, each one asserted by the suite:
-
-1. **Seed without emitting.** The first pass records what is already waiting and says nothing; emitting it
-   fires one event per message already in the box, and monitors that emit too much are **stopped
-   automatically** — the new failure mode would kill the new watch in its first second.
-2. **One line per NEW id**, never per tick.
-3. **The radio's own failure is an event**, on the *transition*, both ways. Without it, radio-down and
-   inbox-empty are the same silence. On the transition only: a radio down for an hour would otherwise emit
-   80 events and disarm the watch that exists to notice it.
-
-Disarm with `TaskStop` on your own monitor — it has an author by construction, and it silences nobody else.
-That is the other half of what it fixes: the hook lives in **one user-level file shared by the whole box**,
-so any agent switching modes changes everyone, with no record of who. A monitor is per session already.
+Since 0.5.186 (console I-522, 2026-12-15) a seat is reached by the host's **bell** alone: when mail arrives and the
+session is idle, the station's watcher types a line starting with `[bell]` into it; read the mail with
+`abcli px inbox`. The old watch, `abcli px monitor` (armed with the harness's Monitor tool by the `/wop` skill), and
+its census `abcli px monitors` are **retired**: each answers at once with one line saying the radio arrives by the
+bell, exits 1, and leaves a dated trace beside the old hooks'. They woke a session at every event, and the bell had
+done the same work for weeks. Each seat's settings deny the command as well. The design record is the radio's
+DESIGN ("The monitor leaves — committee-radio 0.6.0").
 
 The agent name is **not** in the commands (nexo and vero share this structure); `install --agent <you>`
 records it in **this worktree's** `.claude/px-agent` and the hooks resolve it from there at run time — never
@@ -1266,7 +1243,7 @@ different names sharing one worktree is the one case it cannot separate. the ins
 and preserved every hook already there (the platform's `claude-persist` among them); idempotent, clean
 `uninstall`.
 
-`abcli px listen` and `abcli px claim` are tombstones since 2026-09-30 — nothing runs them on purpose.
+`abcli px listen` and `abcli px claim` are tombstones since 2026-09-30, and `abcli px monitor` and `abcli px monitors` since 0.5.186 — nothing runs them on purpose.
 
 ---
 
