@@ -481,7 +481,7 @@ All four: `docker pull` the devbox image and re-run.
 ```bash
 abcli devload --cluster <slug>                     # THE act: package locally AND deliver
 abcli devload --pack-only --out ./pkg              # produce the package, and ./pkg.tar.gz, and do NOT deliver
-abcli devload --cluster <slug> --for malho-R50     # the act, done FOR a store code: checked first, read back after
+abcli devload --cluster <slug> --for '#6542'       # the act, done FOR a task: checked first, read back after
 abcli devload --cluster <slug> --sha <40-hex>      # from an export (git archive): the commit it came from
 ```
 
@@ -503,8 +503,15 @@ mark, which never travels in the tarball). A directory holding anything else is 
 **`--pack-only` writes the tarball a delivery sends** beside the package's directory (`--out ./pkg` gives
 `./pkg.tar.gz`, `omni.config.json` at its root), and says where. Until it did, the receipt named only the directory,
 and owners made their own tar (abcli-dev#548). An existing file there is replaced only when it is an earlier package's
-tarball. `--for` is refused with `--pack-only`: a store code is checked against a delivery, and that tarball is yours
+tarball. `--for` is refused with `--pack-only`: a task is checked against a delivery, and that tarball is yours
 to send.
+
+**`--for` names the task the act is done for** (`devload`, `platform-update`, `seed demo`): `#6542`, quoted, because
+the shell reads `#` as a comment. The task must be your claim and not finished: an open task (claim it first), a
+finished one, another seat's claim and a task of another square (`platform:#6542` from abconvoy) are each refused by
+name, and nothing is sent. abcli reads the task through `convoy work task show` when the host has convoy, and through
+its own copy when it has none or convoy refuses for its address. A store code, `malho-R50`, is still accepted while
+the requests retire: a request must be approved, an action or item your own and open.
 
 **Every package says where it came from, in `source.json` at its root** (plan #654, task #3379):
 `{"schema": 1, "app", "version", "repository", "commit", "abcli", "lock_sha256"}`, and no time.
@@ -1053,6 +1060,32 @@ so this sha would never reach the remote and the receipt could NEVER resolve.
 `--allow-unpushed` exists for the dev whose sha arrives by another route — but it is a claim you make out
 loud, not a default. And if abcli cannot ask the remote at all (no network, no `gh`), it does **not** block
 you: its own diagnostic's trouble is not your problem.
+
+---
+
+## The engine's verbs run convoy when the host has it
+
+The engine's own verbs are moving to `convoy`, the engine's CLI (plan #1262). From this release on, abcli hands each of
+them to convoy when the host has it (`/usr/local/bin/convoy`):
+- `px`, except `px hook`, `px wop` and the retired verbs, which stay abcli's;
+- `work`, `issue`, `report` (with `floor` and `publish`) and `probe`;
+- `serve --toolset work|supervision` and `mcp register`;
+- `skills install` of the four work skills (`one-task`, `work-operating`, `work-planning`, `work-new-agent`), except
+  with `--print`.
+
+The flags, standard input and output, and the exit code are convoy's, and a signal reaches it. abcli hands convoy the
+member credential it resolved (the environment, or its vault) in that one call's environment, and writes it nowhere.
+
+abcli's own copy answers instead, as before, in three cases, and stderr says which once a day:
+- the host has no convoy;
+- convoy refuses its address (`convoy_address_missing`, or `convoy_address_conflict`: `PX_BASE` names another origin than
+  the host's file). convoy refuses before anything is sent;
+- there is no member credential, and the seat has no credential file of its own.
+
+`convoy_credential_origin` is never fallen back from: the credential's token address is another origin, and the refusal
+stands. `request`, `action`, `pending` and `backlog` are not ported and stay here until abcli drops the engine. Since this
+release only those engine verbs, vendored or not, carry the radio's footer; an SDK verb makes no call to the radio when
+it exits.
 
 ---
 
@@ -1687,7 +1720,7 @@ same goes for `verify-schema`: a CI that cancels a job that way drops that datab
 ## `abcli seed demo` — ask a cluster for an app's demo data
 
 ```bash
-abcli seed demo --cluster <slug> --tenant <slug> [--app <id>] [--check] [--remove] [--for <code>] [--timeout 600]
+abcli seed demo --cluster <slug> --tenant <slug> [--app <id>] [--check] [--remove] [--for '#<n>'] [--timeout 600]
 ```
 
 Demo data is an act: neither an install nor a delivery brings it. The verb asks the cluster to load the file of the app's
@@ -1770,7 +1803,10 @@ is refused in the store's words. A second suspension of a subject already held i
   declared wait, always written and judged each time it is read (committee-work 0.2.54): it holds while the PR waits on
   another party, and not while it is the author's (a draft, red at its head, a change asked). The verb's first line
   says whether it holds now and why, with the head and the hour the store read.
-- `abcli work task wait <id> --on <new> --instead-of <old>` swaps the blocker in one act.
+- `abcli work task wait <id> --on <new> --instead-of <old>` swaps the wait in one act, whatever `--on` names
+  (committee-work 0.2.58): `<old>` is a link (`#N`, `plan:N`, an issue), your declared wait on a PR, or `checkpoint`.
+  The old wait ends in the same act, and the answer says `swapped`. A name that matches no open wait is refused
+  `wait_unknown`, and nothing is written.
 - `abcli work plan waits <id>` reads a plan's waits both ways: what its tasks wait on outside it, and who outside waits
   on it. `plan version-check` names the tasks of other plans that wait on a task the version would supersede.
 - `abcli work plan close <id> --delivered | --not-delivered` says whether the plan delivered what others wait on:
@@ -1784,6 +1820,10 @@ is refused in the store's words. A second suspension of a subject already held i
 - An issue filed at another seat writes its answer task in that seat's queue. `abcli issue resolve` answers it,
   `abcli issue defer` parks it, and the filer's `abcli issue withdraw` ends it. `abcli work task done` on it is refused
   (`answer_task_paid_by_issue`).
+- An issue a second-day red opened resolves only with its lesson, new since the issue, which the store checks
+  (committee-work 0.2.57): `abcli issue resolve CODE --resolution … --channel … --lesson-kind preflight|rule-version|ci-check
+  --lesson-ref REF [--lesson-mutant M]`. The ref is a preflight's `owner/repo:path:line`, a rule version's `name@version`,
+  or a CI check's `owner/repo#N`; the mutant goes only with a CI check. Any other issue takes no lesson.
 - An issue filed at your own seat is refused (`issue_to_own_seat`). What you owe yourself is a task: of the plan the
   work belongs to, or of your coordination plan (`abcli work coordination add`).
 - The tasks the store writes for what a seat owes are finished by their act, never by `task done`
